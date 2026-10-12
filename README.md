@@ -16,6 +16,8 @@ A build is not a code compilation alone, it is a multiple step pipeline where pa
 
 This build is run by MSBuild which is dotnet's build engine, .csproj are the config files that specify refrences and build properties, the .slnx lists the projects to build.
 
+![image](./Images/dotnet_minimal_build_and_run.png)
+
 ## Networking
 The first step of this project implies managing network sessions between the redis server and its clients.
 
