@@ -35,3 +35,25 @@ A good opportunity to look at how async functions behave in C# vs how they'd be
 Calling an async method in C# contrary to Python is hot, it immediately runs on the caller's thread until the first await on something unfinished then returns a task to the caller.
 
 A task is what's more generally defined as a future (the read side of a promise) in computer science: a memory in the heap holding: state, result, exception, continuations.
+
+## Tests
+In this project I'll be using xUnit: a library that provides test vocabulary plus the engine that runs it.
+
+It provides: the attributes: [Fact], [Theory], [InlineData], fixture interfaces, the Assert class and the engine which is reflection-based.
+
+Reflection is running a program by looking up its information at runtime, this is where the attributes become crucial.
+
+What the engine does roughly:
+
+```
+Assembly asm = Assembly.LoadFrom("RedisServer.Tests.dll");
+foreach (Type t in asm.GetTypes())
+    foreach (MethodInfo m in t.GetMethods())
+        if (m.GetCustomAttributes(typeof(FactAttribute), inherit: true).Length > 0)
+        {
+            object instance = Activator.CreateInstance(t)!;   // runs the constructor
+            m.Invoke(instance, null);                         // calls the test
+        }
+```
+
+![image](./Images/dotnet_test_layers_and_why.png)
