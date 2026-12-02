@@ -19,8 +19,10 @@ try
 
     string data = Encoding.UTF8.GetString(buffer, 0, count);
     data = DebugText.EscapeCrLf(data);
-    
     Console.WriteLine("Received: {0}", data);
+
+    byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
+    await stream.WriteAsync(response);
 }
 catch (SocketException e)
 {
