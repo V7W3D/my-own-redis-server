@@ -1,14 +1,12 @@
 using System.Text;
-using System.Diagnostics.CodeAnalysis;
 
 namespace RedisServer.App;
 
 public static class DebugText
 {
-    [return: NotNullIfNotNull(nameof(data))]
-    public static string? EscapeCrLf(string? data)
+    public static string EscapeCrLf(string data)
     {
-        if (data is null) return null;
+        ArgumentNullException.ThrowIfNull(data);
 
         StringBuilder escapedData = new StringBuilder(data.Length);
         foreach (char c in data)

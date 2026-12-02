@@ -5,12 +5,6 @@ namespace RedisServer.Tests;
 public class DebugTextTests
 {
     [Fact]
-    public void EscapeCrLf_Null_ReturnsNull()
-    {
-        Assert.Null(DebugText.EscapeCrLf(null));
-    }
-
-    [Fact]
     public void EscapeCrLf_EmptyString_ReturnsEmptyString()
     {
         Assert.Equal("", DebugText.EscapeCrLf(""));
