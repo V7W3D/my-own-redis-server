@@ -18,7 +18,7 @@ try
     int count = await stream.ReadAsync(buffer);
 
     string data = Encoding.UTF8.GetString(buffer, 0, count);
-    data = DebugText.EscapeControlChars(data);
+    data = DebugText.EscapeCrLf(data);
     
     Console.WriteLine("Received: {0}", data);
 }
