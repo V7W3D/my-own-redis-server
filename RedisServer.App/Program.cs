@@ -15,14 +15,17 @@ try
     NetworkStream stream = client.GetStream();
 
     byte[] buffer = new byte[256];
-    int count = await stream.ReadAsync(buffer);
+    while (true)
+    {
+        int count = await stream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
+        if (count == 0) break;
+        string data = Encoding.UTF8.GetString(buffer, 0, count);
+        data = DebugText.EscapeCrLf(data);
+        Console.WriteLine("Received: {0}", data);
 
-    string data = Encoding.UTF8.GetString(buffer, 0, count);
-    data = DebugText.EscapeCrLf(data);
-    Console.WriteLine("Received: {0}", data);
-
-    byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
-    await stream.WriteAsync(response);
+        byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
+        await stream.WriteAsync(response);
+    }
 }
 catch (SocketException e)
 {
