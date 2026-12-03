@@ -26,6 +26,7 @@ try
         byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
         await stream.WriteAsync(response);
     }
+    Console.WriteLine("Client disconnected.");
 }
 catch (SocketException e)
 {
