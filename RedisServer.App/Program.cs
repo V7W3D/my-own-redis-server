@@ -9,28 +9,49 @@ try
     using TcpListener server = new TcpListener(IPAddress.Loopback, port);
     server.Start();
 
-    using TcpClient client = await server.AcceptTcpClientAsync();
-    Console.WriteLine("Client successfully connected!");
-
-    NetworkStream stream = client.GetStream();
-
-    byte[] buffer = new byte[256];
-    while (true)
+    while(true)
     {
-        int count = await stream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
-        if (count == 0) break;
-        string data = Encoding.UTF8.GetString(buffer, 0, count);
-        data = DebugText.EscapeCrLf(data);
-        Console.WriteLine("Received: {0}", data);
+        using TcpClient client = await server.AcceptTcpClientAsync();
+        Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client} connected");
 
-        byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
-        await stream.WriteAsync(response);
+        NetworkStream stream = client.GetStream();
+
+        byte[] buffer = new byte[256];
+        while (true)
+        {
+            try
+            {
+                int count = await stream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
+                if (count == 0) break;
+                string data = Encoding.UTF8.GetString(buffer, 0, count);
+                data = DebugText.EscapeCrLf(data);
+                Console.WriteLine("Received: {0}", data);
+                byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
+                await stream.WriteAsync(response);
+            }
+            catch (Exception e) when (e.InnerException is SocketException se)
+            {
+                SocketErrorFailureKind failure = HandleSocketFailure.Classify(se.SocketErrorCode);
+                switch (failure)
+                {
+                    case SocketErrorFailureKind.ClientError:
+                        Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client} disconnected abruptly ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))");
+                        break;
+                    case SocketErrorFailureKind.NetworkError:
+                        Console.Error.WriteLine($"{DateTime.UtcNow} [WARN] Connection to {client} lost due to network failure ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))");
+                        break;
+                    default:
+                        Console.Error.WriteLine($"{DateTime.UtcNow} [ERROR] Unexpected socket error for {client}: {se.SocketErrorCode} ({(int)se.SocketErrorCode}) (native {se.NativeErrorCode}){Environment.NewLine}{e}");
+                        break;
+                }
+                break;
+            }
+        }
+        Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client} disconnected");
     }
-    Console.WriteLine("Client disconnected.");
 }
 catch (SocketException e)
 {
     Console.Error.WriteLine("SocketException: {0}", e);
     return 1;
 }
-return 0;
