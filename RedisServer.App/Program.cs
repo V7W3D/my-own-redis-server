@@ -9,7 +9,7 @@ try
     using TcpListener server = new TcpListener(IPAddress.Loopback, port);
     server.Start();
 
-    while(true)
+    while (true)
     {
         using TcpClient client = await server.AcceptTcpClientAsync();
         Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client} connected");
@@ -17,12 +17,12 @@ try
         NetworkStream stream = client.GetStream();
 
         byte[] buffer = new byte[256];
-        while (true)
+        int count = 1;
+        while (count != 0)
         {
             try
             {
-                int count = await stream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
-                if (count == 0) break;
+                count = await stream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
                 string data = Encoding.UTF8.GetString(buffer, 0, count);
                 data = DebugText.EscapeCrLf(data);
                 Console.WriteLine("Received: {0}", data);
@@ -47,7 +47,7 @@ try
                 break;
             }
         }
-        Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client} disconnected");
+        if (count == 0) Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client} disconnected");
     }
 }
 catch (SocketException e)
