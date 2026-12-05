@@ -22,4 +22,14 @@ public class HandleSocketFailureTests
     {
         Assert.Equal(SocketErrorFailureKind.NetworkError, HandleSocketFailure.Classify(input));   
     }
+
+    [Theory]
+    [InlineData(SocketError.NotInitialized)]
+    [InlineData(SocketError.ConnectionRefused)]
+    [InlineData(SocketError.HostNotFound)]
+    [InlineData((SocketError)12345)]
+    public void Classify_Unknown(SocketError input)
+    {
+        Assert.Equal(SocketErrorFailureKind.Unknown, HandleSocketFailure.Classify(input));   
+    }
 }
