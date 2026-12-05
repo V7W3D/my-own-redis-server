@@ -2,14 +2,14 @@ using System.Net.Sockets;
 
 namespace RedisServer.App;
 
-public enum SocketErrorFailureKind {ClientError, NetworkError, Unknown};
+public enum SocketFailureKind {PeerDisconnected, NetworkError, Unknown};
 
-public static class HandleSocketFailure
+public static class SocketFailureClassifier
 {
-    public static SocketErrorFailureKind Classify(SocketError code) => code switch
+    public static SocketFailureKind Classify(SocketError code) => code switch
     {
-        SocketError.ConnectionReset or SocketError.Shutdown            => SocketErrorFailureKind.ClientError,
-        SocketError.NetworkReset or SocketError.TimedOut or SocketError.ConnectionAborted => SocketErrorFailureKind.NetworkError,
-        _ => SocketErrorFailureKind.Unknown,
+        SocketError.ConnectionReset or SocketError.Shutdown => SocketFailureKind.PeerDisconnected,
+        SocketError.NetworkReset or SocketError.TimedOut or SocketError.ConnectionAborted => SocketFailureKind.NetworkError,
+        _ => SocketFailureKind.Unknown,
     };
 }

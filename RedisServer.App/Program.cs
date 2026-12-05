@@ -31,13 +31,13 @@ try
             }
             catch (IOException e) when (e.InnerException is SocketException se) // NetworkStream always wraps socket errors in an IOException
             {
-                SocketErrorFailureKind failure = HandleSocketFailure.Classify(se.SocketErrorCode);
+                SocketFailureKind failure = SocketFailureClassifier.Classify(se.SocketErrorCode);
                 switch (failure)
                 {
-                    case SocketErrorFailureKind.ClientError:
+                    case SocketFailureKind.PeerDisconnected:
                         Console.WriteLine($"{DateTime.UtcNow} [INFO] Client {client.Client.RemoteEndPoint} disconnected abruptly ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))");
                         break;
-                    case SocketErrorFailureKind.NetworkError:
+                    case SocketFailureKind.NetworkError:
                         Console.Error.WriteLine($"{DateTime.UtcNow} [WARN] Connection to {client.Client.RemoteEndPoint} lost due to network failure ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))");
                         break;
                     default:

@@ -4,14 +4,14 @@ using System.Net.Sockets;
 
 namespace RedisServer.Tests;
 
-public class HandleSocketFailureTests
+public class SocketFailureClassifierTests
 {
     [Theory]
     [InlineData(SocketError.ConnectionReset)]
     [InlineData(SocketError.Shutdown)]
-    public void Classify_ClientError(SocketError input)
+    public void Classify_PeerDisconnected(SocketError input)
     {
-        Assert.Equal(SocketErrorFailureKind.ClientError, HandleSocketFailure.Classify(input));
+        Assert.Equal(SocketFailureKind.PeerDisconnected, SocketFailureClassifier.Classify(input));
     }
 
     [Theory]
@@ -20,7 +20,7 @@ public class HandleSocketFailureTests
     [InlineData(SocketError.ConnectionAborted)]
     public void Classify_NetworkError(SocketError input)
     {
-        Assert.Equal(SocketErrorFailureKind.NetworkError, HandleSocketFailure.Classify(input));   
+        Assert.Equal(SocketFailureKind.NetworkError, SocketFailureClassifier.Classify(input));
     }
 
     [Theory]
@@ -30,6 +30,6 @@ public class HandleSocketFailureTests
     [InlineData((SocketError)12345)]
     public void Classify_Unknown(SocketError input)
     {
-        Assert.Equal(SocketErrorFailureKind.Unknown, HandleSocketFailure.Classify(input));   
+        Assert.Equal(SocketFailureKind.Unknown, SocketFailureClassifier.Classify(input));   
     }
 }
