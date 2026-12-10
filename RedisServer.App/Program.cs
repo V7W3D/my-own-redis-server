@@ -10,6 +10,11 @@ try
     server.Bind(new IPEndPoint(IPAddress.Loopback, port));
     server.Listen();
 
+    TaskScheduler.UnobservedTaskException += (sender, e) =>
+    {
+        Console.Error.WriteLine($"{DateTime.UtcNow:O} [ERROR] Unobserved task exception{Environment.NewLine}{e.Exception}");
+    };
+
     while (true)
     {
         Socket client = await server.AcceptAsync();

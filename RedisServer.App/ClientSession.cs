@@ -17,19 +17,20 @@ public class ClientSession
 
     public async Task RunAsync()
     {
+        using Stream ownedStream = _stream;
         byte[] buffer = new byte[256];
         int count = 1;
         while (true)
         {
             try
             {
-                count = await _stream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
+                count = await ownedStream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
                 if (count == 0) break;
                 string data = Encoding.UTF8.GetString(buffer, 0, count);
                 data = DebugText.EscapeCrLf(data);
                 Console.WriteLine($"{DateTime.UtcNow:O} [TRACE] Received: {data}");
                 byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
-                await _stream.WriteAsync(response);
+                await ownedStream.WriteAsync(response);
             }
             catch (IOException e) when (e.InnerException is SocketException se) // NetworkStream always wraps socket errors in an IOException
             {
@@ -50,6 +51,5 @@ public class ClientSession
             }
         }
         if (count == 0) Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {_endPoint} disconnected");
-        _stream.Close();
     }
 }
