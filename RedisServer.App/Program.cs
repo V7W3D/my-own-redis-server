@@ -6,16 +6,17 @@ using RedisServer.App;
 const int port = 6380;
 try
 {
-    using TcpListener server = new TcpListener(IPAddress.Loopback, port);
-    server.Start();
+    Socket server = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+    server.Bind(new IPEndPoint(IPAddress.Loopback, port));
+    server.Listen();
 
     while (true)
     {
-        using TcpClient client = await server.AcceptTcpClientAsync();
-        Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {client.Client.RemoteEndPoint} connected");
+        Socket client = await server.AcceptAsync();
+        Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {client.RemoteEndPoint} connected");
 
-        NetworkStream stream = client.GetStream();
-        ClientSession session = new ClientSession(stream, client.Client.RemoteEndPoint);
+        NetworkStream stream = new NetworkStream(client, ownsSocket: true);
+        ClientSession session = new ClientSession(stream, client.RemoteEndPoint);
         _ = session.RunAsync();
     }
 }

@@ -50,5 +50,6 @@ public class ClientSession
             }
         }
         if (count == 0) Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {_endPoint} disconnected");
+        _stream.Close();
     }
 }
