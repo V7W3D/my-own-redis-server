@@ -18,8 +18,6 @@ try
     while (true)
     {
         Socket client = await server.AcceptAsync();
-        Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {client.RemoteEndPoint} connected");
-
         NetworkStream stream = new NetworkStream(client, ownsSocket: true);
         ClientSession session = new ClientSession(stream, client.RemoteEndPoint);
         _ = session.RunAsync();
