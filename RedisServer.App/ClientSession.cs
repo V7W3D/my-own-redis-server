@@ -8,31 +8,33 @@ public class ClientSession
 {   
     private Stream _stream;
     private EndPoint? _endPoint;
+    private Action<Log> _writeLog;
 
-    public ClientSession(Stream stream, EndPoint? endPoint)
+    public ClientSession(Stream stream, EndPoint? endPoint, Action<Log> writeLog)
     {
         _stream = stream;
         _endPoint = endPoint;
+        _writeLog = writeLog;
     }
 
     public async Task RunAsync()
     {
-        Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {_endPoint} connected");
         using Stream ownedStream = _stream; // Relies on Dispose not throwing (true for NetworkStream)
         try
         {
+            _writeLog(new Log(LogLevel.Information, $"Client {_endPoint} connected"));
             byte[] buffer = new byte[256];
             while (true)
             {
                 int count = await ownedStream.ReadAsync(buffer); // A single read doesn't always correspond to a full command
                 if (count == 0)
                 {
-                    Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {_endPoint} disconnected");
+                    _writeLog(new Log(LogLevel.Information, $"Client {_endPoint} disconnected"));
                     break;
                 }
                 string data = Encoding.UTF8.GetString(buffer, 0, count);
                 data = DebugText.EscapeCrLf(data);
-                Console.WriteLine($"{DateTime.UtcNow:O} [TRACE] Received from {_endPoint}: {data}");
+                _writeLog(new Log(LogLevel.Trace, $"Received from {_endPoint}: {data}"));
                 byte[] response = Encoding.UTF8.GetBytes("+PONG\r\n");
                 await ownedStream.WriteAsync(response);
             }
@@ -43,19 +45,19 @@ public class ClientSession
             switch (failure)
             {
                 case SocketFailureKind.PeerDisconnected:
-                    Console.WriteLine($"{DateTime.UtcNow:O} [INFO] Client {_endPoint} disconnected abruptly ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))");
+                    _writeLog(new Log(LogLevel.Information, $"Client {_endPoint} disconnected abruptly ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))"));
                     break;
                 case SocketFailureKind.NetworkError:
-                    Console.Error.WriteLine($"{DateTime.UtcNow:O} [WARN] Connection to {_endPoint} lost due to network failure ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))");
+                    _writeLog(new Log(LogLevel.Warning, $"Connection to {_endPoint} lost due to network failure ({se.SocketErrorCode} ({(int)se.SocketErrorCode}))"));
                     break;
                 default:
-                    Console.Error.WriteLine($"{DateTime.UtcNow:O} [ERROR] Unexpected socket error for {_endPoint}: {se.SocketErrorCode} ({(int)se.SocketErrorCode}) (native {se.NativeErrorCode}){Environment.NewLine}{e}");
+                    _writeLog(new Log(LogLevel.Error, $"Unexpected socket error for {_endPoint}: {se.SocketErrorCode} ({(int)se.SocketErrorCode}) (native {se.NativeErrorCode}){Environment.NewLine}{e}"));
                     break;
             }
         }
         catch (Exception e)
         {
-            Console.Error.WriteLine($"{DateTime.UtcNow:O} [ERROR] Unexpected error for {_endPoint}:{Environment.NewLine}{e}");
+            _writeLog(new Log(LogLevel.Error, $"Unexpected error for {_endPoint}:{Environment.NewLine}{e}"));
         }
     }
 }

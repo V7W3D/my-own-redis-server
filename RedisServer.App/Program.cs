@@ -12,14 +12,15 @@ try
 
     TaskScheduler.UnobservedTaskException += (sender, e) =>
     {
-        Console.Error.WriteLine($"{DateTime.UtcNow:O} [ERROR] Unobserved task exception{Environment.NewLine}{e.Exception}");
+        Console.Error.WriteLine(new Log(LogLevel.Error, $"Unobserved task exception{Environment.NewLine}{e.Exception}").Format());
     };
 
     while (true)
     {
         Socket client = await server.AcceptAsync();
         NetworkStream stream = new NetworkStream(client, ownsSocket: true);
-        ClientSession session = new ClientSession(stream, client.RemoteEndPoint);
+        ClientSession session = new ClientSession(stream, client.RemoteEndPoint, log =>
+            (log.Level >= LogLevel.Warning ? Console.Error : Console.Out).WriteLine(log.Format()));
         _ = session.RunAsync();
     }
 }
