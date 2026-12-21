@@ -1,6 +1,6 @@
-namespace RedisServer.Tests;
+namespace RedisServer.Tests.TestDoubles;
 
-public class ScriptedStream : Stream
+internal class ScriptedStream : Stream
 {
     public override bool CanRead => throw new NotImplementedException();
 
@@ -22,9 +22,9 @@ public class ScriptedStream : Stream
         throw new NotImplementedException();
     }
 
-    public override  ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        return new ValueTask<int>(0);
+        return 0;
     }
 
     public override long Seek(long offset, SeekOrigin origin)
