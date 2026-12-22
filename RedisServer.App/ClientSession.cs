@@ -15,7 +15,6 @@ public class ClientSession
         _stream = stream;
         _endPoint = endPoint;
         _writeLog = writeLog;
-        _writeLog = writeLog;
     }
 
     public async Task RunAsync()
