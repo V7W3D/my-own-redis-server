@@ -11,6 +11,7 @@ public class Log
 
     public LogLevel Level => _level;
     public DateTime DateTime => _dateTime;
+    public EndPoint? EndPoint => _endPoint;
     public string Message => _message;
 
     public Log(LogLevel level, string message, EndPoint? endPoint = null)
