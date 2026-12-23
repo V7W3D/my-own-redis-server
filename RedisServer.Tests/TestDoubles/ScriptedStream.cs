@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace RedisServer.Tests.TestDoubles;
 
 internal class ScriptedStream : Stream
@@ -11,9 +13,11 @@ internal class ScriptedStream : Stream
     public override long Length => throw new NotImplementedException();
 
     public override long Position { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    private readonly List<ReadStep> _readSteps;
+    private readonly IReadOnlyList<ReadStep> _readSteps;
     private readonly Exception? _writeError;
     public bool IsDisposed { get; private set; } = false;
+    private int _readStepPosition = -1;
+    private int _chunkPosition = 0;
 
     public ScriptedStream(List<ReadStep> readSteps, Exception? writeError = null)
     {
@@ -33,9 +37,30 @@ internal class ScriptedStream : Stream
         throw new NotImplementedException();
     }
 
-    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        if (_readStepPosition >= _readSteps.Count)
+        {
+            return ValueTask.FromResult(0);
+        }
+        else
+        {
+            ReadStep step = _readSteps[_readStepPosition];
+            switch (step)
+            {
+                case Chunk chunk:
+                    int remainingBytesInChunk = chunk.Bytes.Length - _chunkPosition;
+                    int count = Math.Min(remainingBytesInChunk, buffer.Length);
+                    chunk.Bytes.AsSpan(_chunkPosition, count).CopyTo(buffer.Span);
+                    _chunkPosition = count < remainingBytesInChunk ? _chunkPosition + count : 0;
+                    if (_chunkPosition == 0) _readStepPosition++;
+                    return ValueTask.FromResult(count);
+                case Fail fail:
+                    _readStepPosition++;
+                    throw fail.Error;
+                default: throw new UnreachableException();
+            }
+        }
     }
 
     public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
@@ -43,6 +68,10 @@ internal class ScriptedStream : Stream
         if (_writeError is not null)
         {
             throw _writeError;
+        }
+        else
+        {
+            
         }
     } 
 
